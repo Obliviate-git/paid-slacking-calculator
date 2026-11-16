@@ -1,0 +1,17 @@
+# 编译输出
+*.exe
+*.pdb
+/bin/
+/obj/
+/.vs/
+*.suo
+*.user
+
+# 本地设置、数据库与临时文件
+/.paid-slacking-calculator/
+settings.xml*
+*.sqlite3*
+*.db
+*.db-*
+*.tmp
+*.bak
