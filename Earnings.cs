@@ -6,21 +6,29 @@ using System.Xml.Linq;
 
 internal static class WorkCalendar
 {
-    private static readonly HashSet<int> MakeupDays = new HashSet<int>
+    private static readonly Dictionary<int, HashSet<int>> MakeupDays = new Dictionary<int, HashSet<int>>
     {
-        104, 214, 228, 509, 920, 1010
+        { 2026, new HashSet<int> { 104, 214, 228, 509, 920, 1010 } },
+        { 2027, new HashSet<int> { 131, 214, 508, 926, 1009 } }
     };
 
-    // 国务院办公厅2026年节假日安排，国办发明电〔2025〕7号。
-    private static readonly int[,] Holidays =
+    // 国务院办公厅节假日安排，国办发明电〔2025〕7号、〔2026〕10号。
+    // 2027年通知 https://www.forestry.gov.cn/lyj/1/szxx/20261105/695102.html
+    private static readonly Dictionary<int, int[,]> Holidays = new Dictionary<int, int[,]>
     {
-        { 101, 103 }, { 215, 223 }, { 404, 406 }, { 501, 505 },
-        { 619, 621 }, { 925, 927 }, { 1001, 1007 }
+        { 2026, new int[,] {
+            { 101, 103 }, { 215, 223 }, { 404, 406 }, { 501, 505 },
+            { 619, 621 }, { 925, 927 }, { 1001, 1007 }
+        } },
+        { 2027, new int[,] {
+            { 101, 103 }, { 205, 213 }, { 403, 405 }, { 501, 505 },
+            { 609, 609 }, { 915, 915 }, { 1001, 1007 }
+        } }
     };
 
     public static bool HasHolidaySchedule(int year)
     {
-        return year == 2026;
+        return Holidays.ContainsKey(year);
     }
 
     public static DateTime NextPayday(DateTime date)
@@ -43,10 +51,11 @@ internal static class WorkCalendar
         if (HasHolidaySchedule(date.Year))
         {
             int day = date.Month * 100 + date.Day;
-            if (MakeupDays.Contains(day))
+            if (MakeupDays[date.Year].Contains(day))
                 return true;
-            for (int i = 0; i < Holidays.GetLength(0); i++)
-                if (day >= Holidays[i, 0] && day <= Holidays[i, 1])
+            int[,] holidays = Holidays[date.Year];
+            for (int i = 0; i < holidays.GetLength(0); i++)
+                if (day >= holidays[i, 0] && day <= holidays[i, 1])
                     return false;
         }
         return date.DayOfWeek != DayOfWeek.Saturday && date.DayOfWeek != DayOfWeek.Sunday;
